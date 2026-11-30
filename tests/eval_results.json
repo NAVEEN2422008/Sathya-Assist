@@ -7,8 +7,8 @@
   "citation_accuracy": 100.0,
   "guardrail_pass_rate": 100.0,
   "overall_accuracy": 100.0,
-  "mean_latency_ms": 123.0,
-  "p95_latency_ms": 158.55,
+  "mean_latency_ms": 115.2,
+  "p95_latency_ms": 148.1,
   "failures_count": 0,
   "failures": []
 }
