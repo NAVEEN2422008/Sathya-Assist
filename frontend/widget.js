@@ -33,6 +33,7 @@
       <input id="sa-input" type="text" placeholder="Ask a campus question..." autocomplete="off" required />
       <button id="sa-send" type="submit">Send</button>
     </form>
+    <div class="sa-disclaimer">AI assistant for reference only. Verify critical exam, fee, and placement deadlines with official Sathyabama circulars.</div>
   `;
 
   document.body.appendChild(launcher);
@@ -135,13 +136,19 @@
 
       const sendFb = async (rating) => {
         try {
-          await fetch(`${API_BASE}/api/feedback`, {
+          const res = await fetch(`${API_BASE}/api/feedback`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ query: queryText, answer: text, rating }),
           });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || `HTTP ${res.status}`);
+          }
           fbRow.textContent = "Feedback recorded. Thank you!";
-        } catch (_) {}
+        } catch (err) {
+          fbRow.textContent = `Unable to record feedback (${err.message || "request failed"}).`;
+        }
       };
       upBtn.addEventListener("click", () => sendFb(5));
       downBtn.addEventListener("click", () => sendFb(1));

@@ -50,9 +50,18 @@ def load_document_chunks(chunks_dir: Path = CHUNKS_DIR) -> List[Dict[str, Any]]:
         for item in items:
             meta = dict(item.get("metadata", {}))
             meta["record_type"] = "document_chunk"
+            content = item["content"]
+            cat = meta.get("category", "")
+            sec = meta.get("section_heading", "")
+            # Contextualize vector content with verified category/section metadata when not already present
+            header_parts = [p for p in (cat, sec) if p and p != "General Overview"]
+            if header_parts:
+                header = f"[{' | '.join(header_parts)}]"
+                if cat.lower() not in content[:120].lower():
+                    content = f"{header}\n{content}"
             records.append({
                 "id": item["chunk_id"],
-                "content": item["content"],
+                "content": content,
                 "metadata": sanitize_metadata(meta),
             })
     return records

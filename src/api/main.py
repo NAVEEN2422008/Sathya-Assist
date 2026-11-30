@@ -8,13 +8,15 @@ Endpoints:
 - POST /api/feedback : Student answer quality feedback logger
 """
 
+import ipaddress
 import json
 import os
 import sys
+import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Any, Deque, Dict, List, Optional
+from typing import Any, Deque, Dict, List, Optional, Set
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,13 +30,18 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.pipeline.ingest import CHROMA_DIR, ingest_to_chromadb
 from src.pipeline.rag_chain import SathyaRAGChain
-from src.sathya_assist.config import DATA_DIR, METADATA_DIR
+from src.sathya_assist.config import METADATA_DIR
+from src.sathya_assist.pii import redact_pii
 
 FEEDBACK_LOG = METADATA_DIR / "feedback.jsonl"
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 RATE_LIMIT_RPM = int(os.getenv("RATE_LIMIT_RPM", "30"))
+TRUSTED_PROXIES: Set[str] = {
+    ip.strip() for ip in os.getenv("TRUSTED_PROXIES", "127.0.0.1,::1").split(",") if ip.strip()
+}
 _request_log: Dict[str, Deque[float]] = defaultdict(deque)
+_rate_limit_lock = threading.Lock()
 
 app = FastAPI(
     title="Sathya Assist API",
@@ -43,12 +50,16 @@ app = FastAPI(
 )
 
 allowed_origins = [
-    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()
+    o.strip()
+    for o in os.getenv(
+        "ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"
+    ).split(",")
+    if o.strip()
 ]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -69,18 +80,48 @@ def get_rag_chain() -> SathyaRAGChain:
     return _rag_chain
 
 
+def get_client_ip(request: Request) -> str:
+    """Extracts client IP safely by walking X-Forwarded-For right-to-left when direct peer is a trusted proxy."""
+    direct_ip = request.client.host if request.client else "unknown"
+    if direct_ip in TRUSTED_PROXIES:
+        xff = ",".join(request.headers.getlist("x-forwarded-for"))
+        if xff:
+            for raw_hop in reversed(xff.split(",")):
+                hop = raw_hop.strip()
+                if not hop:
+                    continue
+                try:
+                    ip_obj = ipaddress.ip_address(hop)
+                except ValueError:
+                    return direct_ip
+                normalized = str(ip_obj)
+                if normalized in TRUSTED_PROXIES or hop in TRUSTED_PROXIES:
+                    continue
+                return normalized
+    return direct_ip
+
+
 def check_rate_limit(client_ip: str) -> None:
-    """Enforces a sliding-window per-IP rate limit."""
+    """Enforces a thread-safe sliding-window per-IP rate limit and prunes expired IP buckets."""
     now = time.time()
-    window = _request_log[client_ip]
-    while window and now - window[0] > 60.0:
-        window.popleft()
-    if len(window) >= RATE_LIMIT_RPM:
-        raise HTTPException(
-            status_code=429,
-            detail="Rate limit exceeded. Please wait a moment before sending more queries.",
-        )
-    window.append(now)
+    cutoff = now - 60.0
+    with _rate_limit_lock:
+        stale_ips = []
+        for ip, dq in _request_log.items():
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if not dq and ip != client_ip:
+                stale_ips.append(ip)
+        for ip in stale_ips:
+            del _request_log[ip]
+
+        window = _request_log[client_ip]
+        if len(window) >= RATE_LIMIT_RPM:
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit exceeded. Please wait a moment before sending more queries.",
+            )
+        window.append(now)
 
 
 class ChatRequest(BaseModel):
@@ -127,7 +168,7 @@ def health_check() -> Dict[str, Any]:
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_endpoint(payload: ChatRequest, request: Request):
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     check_rate_limit(client_ip)
 
     chain = get_rag_chain()
@@ -143,7 +184,7 @@ def chat_endpoint(payload: ChatRequest, request: Request):
             for idx, word in enumerate(words):
                 token = word if idx == 0 else " " + word
                 yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
-            yield f"data: {json.dumps({'type': 'metadata', 'citations': result['citations'], 'fallback_triggered': result['fallback_triggered'], 'latency_ms': result['latency_ms']})}\n\n"
+            yield f"data: {json.dumps({'type': 'metadata', 'citations': result['citations'], 'fallback_triggered': result['fallback_triggered'], 'guardrail_reason': result['guardrail_reason'], 'latency_ms': result['latency_ms']})}\n\n"
             yield "data: [DONE]\n\n"
 
         return StreamingResponse(event_stream(), media_type="text/event-stream")
@@ -159,14 +200,15 @@ def chat_endpoint(payload: ChatRequest, request: Request):
 
 
 @app.post("/api/feedback")
-def submit_feedback(payload: FeedbackRequest) -> Dict[str, str]:
-    METADATA_DIR.mkdir(parents=True, exist_ok=True)
+def submit_feedback(payload: FeedbackRequest, request: Request) -> Dict[str, str]:
+    check_rate_limit(get_client_ip(request))
+    FEEDBACK_LOG.parent.mkdir(parents=True, exist_ok=True)
     entry = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "query": payload.query,
-        "answer": payload.answer,
+        "query": redact_pii(payload.query),
+        "answer": redact_pii(payload.answer),
         "rating": payload.rating,
-        "comment": payload.comment,
+        "comment": redact_pii(payload.comment) if payload.comment is not None else None,
     }
     with open(FEEDBACK_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")

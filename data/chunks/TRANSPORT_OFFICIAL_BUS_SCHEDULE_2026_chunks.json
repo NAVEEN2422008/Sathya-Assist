@@ -1,7 +1,7 @@
 [
   {
     "chunk_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026_c001",
-    "content": "The Institution holds a robust transport system facilitating easy mobility of students and staff from every nook and corner of the city to campus. Ample numbers of buses are operated every day and hassle free journey is an experience of people travel to the campus. Safety and Security are always given prime importance, experienced drivers operate our buses and the transport department provides timely updates related to any change in bus-routes through our website.\nMore\n than 150 buses transit students and the faculty members from various points in the city and also from the suburbs like Ennore, Pattabiram, Thiruvallur, Red Hills, Chengleput,  Thiruvettriyur, Kancheepuram.\nAll the Buses reach the Campus before 8.45 A.M and leave the campus at 3.30 P.M. on regular working days\nSpecial buses are operated to support students attending placement training / Special Coaching Classes such as Civil Services Examinations / Accessing Library Facility. These buses generally leave the campus at 5.00 P.M. \n \nBus Routes and Boarding Points \n \nClick here  \n \nContact Us\nThe Transport Coordinator\nDepartment of Transport\nE-mail :\n[email protected]\nContact No: 044-24503150",
+    "content": "The Institution holds a robust transport system facilitating easy mobility of students and staff from every nook and corner of the city to campus. Ample numbers of buses are operated every day and hassle free journey is an experience of people travel to the campus. Safety and Security are always given prime importance, experienced drivers operate our buses and the transport department provides timely updates related to any change in bus-routes through our website.\nMore than 150 buses transit students and the faculty members from various points in the city and also from the suburbs like Ennore, Pattabiram, Thiruvallur, Red Hills, Chengleput, Thiruvettriyur, Kancheepuram.\n\n- All the Buses reach the Campus before 8.45 A.M and leave the campus at 3.30 P.M. on regular working days",
     "metadata": {
       "source_filename": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026.html",
       "document_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026",
@@ -15,13 +15,42 @@
       "target_audience": "All Students",
       "source_url": "https://www.sathyabama.ac.in/campus-life/transport-facility",
       "source_title": "Sathyabama Transport Bus Routes & Operational Timings",
+      "page_start": null,
+      "page_end": null,
       "file_hash_sha256": "53383b12a74352a9",
       "chunk_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026_c001",
       "chunk_index": 1,
-      "total_chunks": 1,
+      "total_chunks": 2,
       "section_heading": "General Overview",
-      "char_count": 1171,
-      "estimated_tokens": 231
+      "char_count": 786,
+      "estimated_tokens": 162
+    }
+  },
+  {
+    "chunk_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026_c002",
+    "content": "- Special buses are operated to support students attending placement training / Special Coaching Classes such as Civil Services Examinations / Accessing Library Facility. These buses generally leave the campus at 5.00 P.M.\n\nBus Routes and Boarding Points Click here\n\nContact Us\nThe Transport Coordinator\nDepartment of Transport\nE-mail :[email protected]\nContact No: 044-24503150",
+    "metadata": {
+      "source_filename": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026.html",
+      "document_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026",
+      "category_code": "TRANSPORT",
+      "category": "Hostel Life",
+      "department": "Transport Office (transport@sathyabama.ac.in | 044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Transport Bus Routes & Operational Timings",
+      "publication_date": "2026-11-24",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/campus-life/transport-facility",
+      "source_title": "Sathyabama Transport Bus Routes & Operational Timings",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "53383b12a74352a9",
+      "chunk_id": "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026_c002",
+      "chunk_index": 2,
+      "total_chunks": 2,
+      "section_heading": "General Overview",
+      "char_count": 378,
+      "estimated_tokens": 70
     }
   }
 ]

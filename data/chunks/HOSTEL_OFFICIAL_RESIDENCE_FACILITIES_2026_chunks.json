@@ -1,7 +1,7 @@
 [
   {
     "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c001",
-    "content": "HOSTEL – A HOME AWAY FROM HOME\n\nThe Institution is housing 5 hostels for Boys and 5 hostels for Girls in a gargantuan area of 16,75,000 Square feet. “SAFETY” is the prime objective in the campus and the institution is known as “SAFE HEAVEN” especially for girl students. All the academic and daily needs of the students are in the campus and within reach for each student, making hostel life pleasant and comfortable. HOSTEL CAMPUS is known as “HOME AWAY FROM HOME”.\n\nFacilities\n\nHostels are in reachable distance from classrooms and sports facilities, to support the ease in mobility.\n\nAll the hostels possess well ventilated living rooms attached with bathrooms.\n\nAir-conditioned rooms facility is also available in the hostels.\n\nStudents can avail the Laundry facility twice in a week for Washing and ironing their clothes.·\n\nEvery Sunday Mass will take place at 9.30 A.M for Christian students in Central Auditorium.·\n\nStudents going for outing should return to hostel by 6.30 P.M·\n\n24 Hours medical facility is available in the Hostel.·",
+    "content": "HOSTEL – A HOME AWAY FROM HOME\n\nThe Institution is housing 5 hostels for Boys and 5 hostels for Girls in a gargantuan area of 16,75,000 Square feet. “SAFETY” is the prime objective in the campus and the institution is known as “SAFE HEAVEN” especially for girl students. All the academic and daily needs of the students are in the campus and within reach for each student, making hostel life pleasant and comfortable. HOSTEL CAMPUS is known as “HOME AWAY FROM HOME”.\n\nFacilities\n\n- Hostels are in reachable distance from classrooms and sports facilities, to support the ease in mobility.",
     "metadata": {
       "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
       "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
@@ -15,18 +15,20 @@
       "target_audience": "All Students",
       "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
       "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
       "file_hash_sha256": "1ada51584346d881",
       "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c001",
       "chunk_index": 1,
-      "total_chunks": 2,
+      "total_chunks": 6,
       "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
-      "char_count": 1041,
-      "estimated_tokens": 221
+      "char_count": 587,
+      "estimated_tokens": 130
     }
   },
   {
     "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c002",
-    "content": "24 Hours medical facility is available in the Hostel.·\n\nStudents are hereby informed to take care of their personal belongings carefully. Management is not responsible for the loss of any valuable things of the students in the Hostel.\n\nHealth\n\nDedicated fitness centres are available for boys and girls, which are in close proximity to the hostels.\n\nEmergency treatment 24X7 Medical Aid facility is available for Hostel Inmates. During Institution working hours, Student shall approach “STUDENT HELP DESK” in health emergencies. Student Help Desk assists students in getting emergency health aid by immediate coordination with dispensary. In case of further diagnosis student will be treated in “Sathyabama General Hospital”. Medical insurance is provided for the students.\n\nHostel Rules and Regulations\n\nClick here and Download\n\nContact Us\n\nThe Warden\n\nE-mail :\n[email protected]\n,\n[email protected]\n\nContact No: 044-24503150",
+    "content": "- All the hostels possess well ventilated living rooms attached with bathrooms.\n\n- Air-conditioned rooms facility is also available in the hostels.\n\n- Students can avail the Laundry facility twice in a week for Washing and ironing their clothes.·",
     "metadata": {
       "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
       "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
@@ -40,13 +42,123 @@
       "target_audience": "All Students",
       "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
       "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
       "file_hash_sha256": "1ada51584346d881",
       "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c002",
       "chunk_index": 2,
-      "total_chunks": 2,
+      "total_chunks": 6,
       "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
-      "char_count": 926,
-      "estimated_tokens": 178
+      "char_count": 246,
+      "estimated_tokens": 50
+    }
+  },
+  {
+    "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c003",
+    "content": "- Every Sunday Mass will take place at 9.30 A.M for Christian students in Central Auditorium.·\n\n- Students going for outing should return to hostel by 6.30 P.M·\n\n- 24 Hours medical facility is available in the Hostel.·",
+    "metadata": {
+      "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
+      "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
+      "category_code": "HOSTEL",
+      "category": "Hostel Life",
+      "department": "Hostel Wardens Office (boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in | 044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "publication_date": "2026-11-24",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
+      "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "1ada51584346d881",
+      "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c003",
+      "chunk_index": 3,
+      "total_chunks": 6,
+      "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
+      "char_count": 218,
+      "estimated_tokens": 49
+    }
+  },
+  {
+    "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c004",
+    "content": "- Students are hereby informed to take care of their personal belongings carefully. Management is not responsible for the loss of any valuable things of the students in the Hostel.\n\nHealth",
+    "metadata": {
+      "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
+      "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
+      "category_code": "HOSTEL",
+      "category": "Hostel Life",
+      "department": "Hostel Wardens Office (boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in | 044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "publication_date": "2026-11-24",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
+      "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "1ada51584346d881",
+      "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c004",
+      "chunk_index": 4,
+      "total_chunks": 6,
+      "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
+      "char_count": 188,
+      "estimated_tokens": 40
+    }
+  },
+  {
+    "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c005",
+    "content": "- Dedicated fitness centres are available for boys and girls, which are in close proximity to the hostels.",
+    "metadata": {
+      "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
+      "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
+      "category_code": "HOSTEL",
+      "category": "Hostel Life",
+      "department": "Hostel Wardens Office (boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in | 044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "publication_date": "2026-11-24",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
+      "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "1ada51584346d881",
+      "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c005",
+      "chunk_index": 5,
+      "total_chunks": 6,
+      "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
+      "char_count": 106,
+      "estimated_tokens": 23
+    }
+  },
+  {
+    "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c006",
+    "content": "- Emergency treatment 24X7 Medical Aid facility is available for Hostel Inmates. During Institution working hours, Student shall approach “STUDENT HELP DESK” in health emergencies. Student Help Desk assists students in getting emergency health aid by immediate coordination with dispensary. In case of further diagnosis student will be treated in “Sathyabama General Hospital”. Medical insurance is provided for the students.\n\nHostel Rules and Regulations\n\nClick here and Download\n\nContact Us\n\nThe Warden\n\nE-mail :[email protected],[email protected]\n\nContact No: 044-24503150",
+    "metadata": {
+      "source_filename": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html",
+      "document_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
+      "category_code": "HOSTEL",
+      "category": "Hostel Life",
+      "department": "Hostel Wardens Office (boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in | 044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "publication_date": "2026-11-24",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/campus-life/hostel-facility",
+      "source_title": "Sathyabama Hostel Residential Facilities, Amenities and Timings",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "1ada51584346d881",
+      "chunk_id": "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026_c006",
+      "chunk_index": 6,
+      "total_chunks": 6,
+      "section_heading": "HOSTEL – A HOME AWAY FROM HOME",
+      "char_count": 575,
+      "estimated_tokens": 102
     }
   }
 ]

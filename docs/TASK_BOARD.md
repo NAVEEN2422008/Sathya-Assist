@@ -60,6 +60,24 @@ Statuses: `[Backlog]` → `[In Progress]` → `[In Review]` → `[Done]` → `[B
   - **Acceptance Criteria**: Empirical evaluation metrics, incident resolution summary, known gaps, and complete setup/Docker documentation published.
   - **Dependency**: TASK-401
 
+- **TASK-501: Demo Day Remediation (R1–R5) — Retrieval, Guardrails, Chunking, PII & API Hardening (`FIND-001`..`FIND-006`)**
+  - **Assigned Agent**: Iteration 1 Remediation (`teamwork_worker_r1_1`)
+  - **Priority**: P0 (Critical)
+  - **Acceptance Criteria**: Shared `src/sathya_assist/pii.py` (`redact_pii` email-before-regno ordering); page-aware, word-snapped, table-preserving chunking in `scripts/clean_and_chunk.py` (`153` document chunks + `16` verified FAQs = `169` vectors ingested into `data/chroma_db/`); raw `semantic_score >= 0.42` gating before multi-label boosts in `src/pipeline/retriever.py`; expanded `INJECTION_PATTERNS`, `UNINDEXED_CIRCULAR_PATTERNS`, `timeout=10.0` + `logging.exception`, `(p.<page>)` citations, and XML `<retrieved_context>`/`<student_query>` framing + hostel-context routing in `src/pipeline/rag_chain.py` & `src/prompts/system_prompt.py`; `allow_credentials=False`, restricted `ALLOWED_ORIGINS`, `TRUSTED_PROXIES` `X-Forwarded-For` extraction, thread-safe `_request_log` pruning, `/api/feedback` rate limiting & PII redaction, and SSE `guardrail_reason` in `src/api/main.py` & `.env.example`; persistent `.sa-disclaimer` footer in `frontend/widget.js` & `frontend/widget.css`. Verified at `100.0%` Recall@4, `100.0%` Faithfulness, `100.0%` Citation Accuracy, `100.0%` Guardrail Pass Rate, `100.0%` Overall Accuracy (`55/55`, `place_05` & `place_07` passing) via `tests/run_eval.py`, and `25/25` passing in `tests/test_red_team_and_api.py`.
+  - **Dependency**: TASK-402
+
+- **TASK-502: Demo Day Remediation (R6) — Post-Verification Documentation Updates**
+  - **Assigned Agent**: Iteration 1 Remediation (`teamwork_worker_r1_1`)
+  - **Priority**: P1 (High)
+  - **Acceptance Criteria**: Updated `docs/MISTAKES_AND_FIXES.md` (`FIND-001`..`FIND-006`, `INC-003` resolved) and `docs/TASK_BOARD.md` with verified chunk/vector counts (`153` chunks + `16` FAQs = `169` vectors) and post-remediation eval/pytest metrics after all tests passed.
+  - **Dependency**: TASK-501
+
+- **TASK-503: Iteration 2 Hardening — Right-to-Left XFF, Anchored PII, Paraphrase Guardrails & PDF/Chunk Polish**
+  - **Assigned Agent**: Iteration 2 Remediation (`teamwork_worker_r2_1`)
+  - **Priority**: P0 (Critical)
+  - **Acceptance Criteria**: Right-to-left `ipaddress`-validated `X-Forwarded-For` parsing in `src/api/main.py`; case-insensitive domain-anchored email redaction and `0?`/landline-safe phone/regno patterns in `src/sathya_assist/config.py`; broadened `INJECTION_PATTERNS` and `UNINDEXED_CIRCULAR_PATTERNS` plus FAQ-label filtering & near-duplicate line deduplication in `src/pipeline/rag_chain.py`; `{2,}` tripled-char dedup, Markdown-heading flush, and `<100`-char forward merge in `scripts/clean_and_chunk.py` (`154` document chunks + `16` verified FAQs = `170` vectors in `data/chroma_db/`); expanded regression suite in `tests/test_red_team_and_api.py`. Verified at `100.0%` Recall@4, `100.0%` Faithfulness, `100.0%` Citation Accuracy, `100.0%` Guardrail Pass Rate, `100.0%` Overall Accuracy (`55/55`, `0` failures) via `tests/run_eval.py`, and `46/46` passing in `tests/test_red_team_and_api.py`.
+  - **Dependency**: TASK-502
+
 ---
 
 ## [In Progress]

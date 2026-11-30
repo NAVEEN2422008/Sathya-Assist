@@ -37,6 +37,7 @@ BOILERPLATE_PATTERNS = [
 ]
 
 # PII Patterns for redaction
-PII_REGISTER_NUMBER_PATTERN = r"\b[34]\d{7}\b"
-PII_PHONE_PATTERN = r"(?:\+91[\-\s]?)?[6-9]\d{9}\b"
-PII_STUDENT_EMAIL_PATTERN = r"\b[34]\d{7}@sathyabama\.ac\.in\b"
+PII_REGISTER_NUMBER_PATTERN = r"(?<!0[1-9]\d[\- ])(?<!0[1-9]\d{2}[\- ])\b[34]\d{7}\b"
+PII_PHONE_PATTERN = r"(?<!\d)(?:(?:\+?91[\-\s]?)|0)?[6-9]\d{9}\b"
+PII_STUDENT_EMAIL_PATTERN = r"(?i)\b[34]\d{7}@sathyabama\.ac\.in\b"
+PII_GENERIC_PERSONAL_EMAIL = r"(?i)\b[A-Za-z0-9._%+-]+@(?!(?:sathyabama\.ac\.in|microsoft\.com)\b(?![.-]+[A-Za-z0-9]))[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"

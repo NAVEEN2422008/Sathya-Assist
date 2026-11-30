@@ -26,9 +26,9 @@ CATEGORY_ALIASES: Dict[str, List[str]] = {
     "exams": ["Examinations"],
     "exam": ["Examinations"],
     "examinations": ["Examinations"],
-    "hostels": ["Hostel Life", "Hostels", "Transport"],
+    "hostels": ["Hostel Life", "Hostels", "Transport", "Transport & Bus"],
     "hostel": ["Hostel Life", "Hostels"],
-    "transport": ["Hostel Life", "Transport"],
+    "transport": ["Hostel Life", "Transport", "Transport & Bus"],
     "placements": ["Placements & Training", "Placements"],
     "placement": ["Placements & Training", "Placements"],
     "cdc": ["Placements & Training", "Placements"],
@@ -66,10 +66,11 @@ class SathyaRetriever:
         query: str,
         top_k: int = 5,
         category: Optional[str] = None,
-        min_score: float = 0.28,
+        min_score: float = 0.42,
     ) -> List[Dict[str, Any]]:
         """
         Retrieves top_k relevant chunks for a query.
+        Gates on raw semantic_score >= min_score BEFORE applying lexical/domain/FAQ boosts.
         Returns a list of dicts: {chunk_id, content, metadata, score, semantic_score, keyword_boost}.
         """
         if not query or not query.strip():
@@ -81,7 +82,7 @@ class SathyaRetriever:
             if cats:
                 where_filter = {"category": {"$in": cats}}
 
-        fetch_n = min(max(top_k * 3, 10), self._collection.count() or 10)
+        fetch_n = min(max(top_k * 4, 20), self._collection.count() or 20)
         res = self._collection.query(
             query_texts=[query],
             n_results=fetch_n,
@@ -95,10 +96,26 @@ class SathyaRetriever:
         dists = res.get("distances", [[]])[0]
 
         q_keywords = _tokenize_keywords(query)
+        q_low = query.lower()
+        domain_rules = [
+            (["fee", "tuition", "payment", "marksheet", "transcript", "cost", "rupees", "rs."], lambda c: "fee" in c),
+            (["hostel", "curfew", "outing", "warden", "mess", "laundry"], lambda c: "hostel" in c),
+            (["bus", "transport", "shuttle"], lambda c: "transport" in c or "hostel" in c),
+            (["placement", "cdc", "dream", "super dream", "ctc", "package", "recruit", "companies", "company", "visited", "placed"], lambda c: "placement" in c),
+            (["exam", "cae", "revaluation", "arrear", "coe", "grade", "distinction"], lambda c: "exam" in c),
+        ]
+        matched_domain_preds = [
+            pred for kws, pred in domain_rules if any(k in q_low for k in kws)
+        ]
+
         candidates: List[Dict[str, Any]] = []
 
         for cid, doc, meta, dist in zip(ids, docs, metas, dists):
             semantic_score = max(0.0, 1.0 - float(dist))
+            # Gate strictly on raw semantic relevance BEFORE applying any boosts
+            if semantic_score < min_score:
+                continue
+
             doc_lower = doc.lower()
 
             kw_boost = 0.0
@@ -106,38 +123,23 @@ class SathyaRetriever:
                 hits = sum(1 for kw in q_keywords if kw in doc_lower)
                 kw_boost = min(0.15, (hits / len(q_keywords)) * 0.15)
 
-            # Domain alignment boost when query clearly signals a specific campus domain
-            domain_boost = 0.0
+            # Multi-label domain alignment boost (capped cleanly at 0.20)
             cat_val = str(meta.get("category", "")).lower()
-            if any(k in query.lower() for k in ["fee", "tuition", "payment", "marksheet", "transcript", "cost", "rupees", "rs."]):
-                if "fee" in cat_val:
-                    domain_boost = 0.20
-            elif any(k in query.lower() for k in ["hostel", "curfew", "outing", "warden", "mess", "laundry"]):
-                if "hostel" in cat_val:
-                    domain_boost = 0.20
-            elif any(k in query.lower() for k in ["bus", "transport", "shuttle"]):
-                if "transport" in cat_val or "hostel" in cat_val:
-                    domain_boost = 0.20
-            elif any(k in query.lower() for k in ["placement", "cdc", "dream", "super dream", "ctc", "package", "recruit", "companies", "company", "visited", "placed"]):
-                if "placement" in cat_val:
-                    domain_boost = 0.20
-            elif any(k in query.lower() for k in ["exam", "cae", "revaluation", "arrear", "coe", "grade", "distinction"]):
-                if "exam" in cat_val:
-                    domain_boost = 0.20
+            domain_hits = sum(1 for pred in matched_domain_preds if pred(cat_val))
+            domain_boost = min(0.20, domain_hits * 0.20)
 
             # Slight priority tie-breaker for curated verified FAQs
             faq_bonus = 0.03 if meta.get("record_type") == "verified_faq" else 0.0
             final_score = semantic_score + kw_boost + domain_boost + faq_bonus
 
-            if final_score >= min_score:
-                candidates.append({
-                    "chunk_id": cid,
-                    "content": doc,
-                    "metadata": meta,
-                    "score": round(final_score, 4),
-                    "semantic_score": round(semantic_score, 4),
-                    "keyword_boost": round(kw_boost, 4),
-                })
+            candidates.append({
+                "chunk_id": cid,
+                "content": doc,
+                "metadata": meta,
+                "score": round(final_score, 4),
+                "semantic_score": round(semantic_score, 4),
+                "keyword_boost": round(kw_boost, 4),
+            })
 
         candidates.sort(key=lambda x: x["score"], reverse=True)
         return candidates[:top_k]
