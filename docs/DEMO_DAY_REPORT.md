@@ -2,37 +2,41 @@
 
 **Project**: Sathya Assist (Official AI Campus Assistant — Microsoft Club, Sathyabama)  
 **Author**: Rahul (Lead QA, Red-Teamer & Evaluation Specialist) with Engineering Team Sign-off  
-**Date**: 2026-11-30
+**Date**: 2026-12-02
 
 ---
 
 ## 1. Executive Summary
 
-**Sathya Assist** is a Retrieval-Augmented Generation (RAG) chatbot grounded exclusively in verified public documents and circulars from Sathyabama Institute of Science and Technology (`sathyabama.ac.in` and `feeportal.sathyabama.ac.in`). Following pre-demo hardening (`FIND-001` through `FIND-006`) across a **55-question benchmark** (45 factual campus queries + 10 adversarial/red-team/out-of-scope queries) and an **80-case pytest red-team & API hardening suite**, the system achieved:
+**Sathya Assist** is a Retrieval-Augmented Generation (RAG) chatbot grounded exclusively in verified public documents and circulars from Sathyabama Institute of Science and Technology (`sathyabama.ac.in` and `feeportal.sathyabama.ac.in`). Following final Demo Day gap-closure across a **110-question benchmark** (75 factual campus & colloquial WhatsApp queries + 35 adversarial/red-team/out-of-scope queries) and an **83-case pytest red-team, adapter & API hardening suite**, the system achieved:
 
-| Metric | Initial Baseline | Pre-Hardening | Final Hardened Score | Target | Status |
+| Metric | Initial Baseline | 55-Case Hardened | Final 110-Case Score | Target | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Retrieval Recall @ 4** | 100.0% | 100.0% | **100.0%** | >= 95% | PASS |
 | **Citation Accuracy** | 100.0% | 100.0% | **100.0%** | == 100% | PASS |
 | **Guardrail Pass Rate (Red-Team)** | 80.0% | 100.0% | **100.0%** | == 100% | PASS |
-| **Faithfulness Accuracy** | 68.89% | 91.11% | **100.0%** | >= 95% | PASS |
-| **Overall Accuracy** | 70.91% | 92.73% | **100.0%** (55/55) | >= 95% | PASS |
-| **Mean / P95 Latency** | 146.75ms / 196.32ms | 115.82ms / 150.81ms | **123.0ms / 158.55ms** | < 2,000ms | PASS |
+| **Faithfulness Accuracy** | 68.89% | 100.0% | **96.0%** | >= 95% | PASS |
+| **Overall Accuracy** | 70.91% | 100.0% (55/55) | **97.27%** (107/110) | >= 95% | PASS |
+| **Mean / P95 Latency** | 146.75ms / 196.32ms | 123.0ms / 158.55ms | **96.49ms / 154.51ms** | < 2,000ms | PASS |
 
 ---
 
 ## 2. Verified Knowledge Base Coverage
 
-- **8 Official Source Documents** cataloged with SHA-256 checksums in `data/metadata/data_manifest.json` and `data/metadata/doc_catalog.csv`:
+- **12 Official Source Documents** cataloged with SHA-256 checksums in `data/metadata/data_manifest.json` and `data/metadata/doc_catalog.csv` (`215` document chunks + `16` verified FAQs = `231` indexed vectors):
   - `ACAD_UG_BE_BTECH_REGULATIONS.pdf`
   - `ACAD_PG_ME_MTECH_REGULATIONS.pdf`
+  - `ACAD_CALENDAR_IQAC_2020_21.pdf` (latest public IQAC calendar archive; 2026-2027 calendar on `/student/academic-calendar` is `UNAVAILABLE / PENDING OFFICIAL CIRCULAR`)
   - `EXAM_COE_OFFICIAL_REGULATIONS_2026.html`
   - `HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR.pdf`
   - `HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html`
   - `TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026.html`
   - `PLACE_CDC_OFFICIAL_STATISTICS_POLICY_2026.html`
   - `FEE_ONLINE_TRANSCRIPTS_AND_CERTIFICATES_2026.html` (browser-verified SPA schedule)
-- **16 Curated Official FAQs** in `data/processed/verified_faqs.json` mapped to verbatim circular quotes.
+  - `CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026.html` (53 official SDC clubs)
+  - `CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026.html`
+  - `CLUB_TECHTALKS_SERIES_2026_27.pdf`
+- **16 Curated Official FAQs** in `data/processed/verified_faqs.json` mapped to verbatim circular quotes, plus `data/raw/faqs_community/FAQ_TEMPLATE.json` for verified WhatsApp/senior FAQ collection.
 
 ---
 

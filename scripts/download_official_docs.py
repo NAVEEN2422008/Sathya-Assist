@@ -75,6 +75,38 @@ TARGETS = [
         "applicable_academic_year": "2026-2027",
         "official_contact_office": "Finance & Controller of Examinations (1800-425-1770)",
         "custom_title": "Official Fee Structure for Transcripts, Grade Sheets and Postal Dispatches"
+    },
+    {
+        "url": "https://www.sathyabama.ac.in/student/students-club",
+        "category": "clubs",
+        "document_id": "CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026",
+        "applicable_academic_year": "2026-2027",
+        "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell",
+        "custom_title": "Sathyabama Official Student Clubs Directory (40+ Clubs)"
+    },
+    {
+        "url": "https://www.sathyabama.ac.in/Student_Development_Cell",
+        "category": "clubs",
+        "document_id": "CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026",
+        "applicable_academic_year": "2026-2027",
+        "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell",
+        "custom_title": "Student Development Cell (SDC) Overview & Technosummit"
+    },
+    {
+        "url": "https://www.sathyabama.ac.in/sites/default/files/2026-10/Techtalk%20Series%202026-27.pdf",
+        "category": "clubs",
+        "document_id": "CLUB_TECHTALKS_SERIES_2026_27",
+        "applicable_academic_year": "2026-2027",
+        "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/student_club/TECH_TALKS",
+        "custom_title": "Sathyabama TechTalk Series 2026-2027 Report"
+    },
+    {
+        "url": "https://sist.sathyabama.ac.in/download/iqac/calendar_2020_21.pdf",
+        "category": "academics",
+        "document_id": "ACAD_CALENDAR_IQAC_2020_21",
+        "applicable_academic_year": "2020-2021 (Latest Public IQAC Archive; 2026-2027 Pending)",
+        "official_contact_office": "Dean Academics & IQAC — https://www.sathyabama.ac.in/student/academic-calendar",
+        "custom_title": "Sathyabama IQAC Academic Calendar 2020-2021 (Latest Public PDF Archive)"
     }
 ]
 

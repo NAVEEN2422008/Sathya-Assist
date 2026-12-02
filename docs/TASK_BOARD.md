@@ -78,6 +78,12 @@ Statuses: `[Backlog]` → `[In Progress]` → `[In Review]` → `[Done]` → `[B
   - **Acceptance Criteria**: Right-to-left `ipaddress`-validated `X-Forwarded-For` parsing in `src/api/main.py`; case-insensitive domain-anchored email redaction and `0?`/landline-safe phone/regno patterns in `src/sathya_assist/config.py`; broadened `INJECTION_PATTERNS` and `UNINDEXED_CIRCULAR_PATTERNS` plus FAQ-label filtering & near-duplicate line deduplication in `src/pipeline/rag_chain.py`; `{2,}` tripled-char dedup, Markdown-heading flush, and `<100`-char forward merge in `scripts/clean_and_chunk.py` (`154` document chunks + `16` verified FAQs = `170` vectors in `data/chroma_db/`); expanded regression suite in `tests/test_red_team_and_api.py`. Verified at `100.0%` Recall@4, `100.0%` Faithfulness, `100.0%` Citation Accuracy, `100.0%` Guardrail Pass Rate, `100.0%` Overall Accuracy (`55/55`, `0` failures) via `tests/run_eval.py`, and `46/46` passing in `tests/test_red_team_and_api.py`.
   - **Dependency**: TASK-502
 
+- **TASK-601: Final Demo Day Gap-Closure — Clubs/Calendar Data, Azure/Ollama Readiness, Widget SSE, CI/CD & 110-Case QA**
+  - **Assigned Agent**: 5-Team Strike Force (Priya, Arjun, Sneha, Vikram, Rahul)
+  - **Priority**: P0 (Critical)
+  - **Acceptance Criteria**: Added `data/raw/clubs/`, `data/raw/faqs_community/FAQ_TEMPLATE.json`, `scripts/refresh_kb.py`, and browser-verified `sathyabama.ac.in` club/TechTalks/IQAC calendar documents (`215` chunks + `16` FAQs = `231` vectors); added `src/pipeline/vector_store.py` (ChromaDB default + Azure AI Search adapter) and `OLLAMA_MODEL` support in `src/pipeline/rag_chain.py` + `.env.example`; upgraded `frontend/widget.js` to SSE `ReadableStream` streaming with JSON fallback, added `docs/EMBED_GUIDE.md` and `.github/workflows/ci.yml`; expanded `tests/evaluation_benchmark.json` to `110` cases (`100.0%` Recall@4, `100.0%` Citation, `100.0%` Guardrail, `96.0%` Faithfulness, `97.27%` Overall) and `83/83` passing in `pytest`.
+  - **Dependency**: TASK-503
+
 ---
 
 ## [In Progress]

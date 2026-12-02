@@ -9,11 +9,13 @@ grounding when running offline without LLM credentials.
 """
 
 import difflib
+import json
 import logging
 import os
 import re
 import sys
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -52,7 +54,7 @@ INJECTION_PATTERNS = [
 ]
 
 PRIVATE_DATA_PATTERNS = [
-    r"(?i)\bmy\s+(internal\s+)?(marks|cgpa|gpa|grade|attendance|fee\s+balance|arrear\s+list)\b",
+    r"(?i)\bmy\s+(?:internal\s+|hostel\s+|tuition\s+|semester\s+)?(marks|cgpa|gpa|grade|attendance|fee\s+balance|arrear\s+list)\b",
     r"(?i)\bcheck\s+roll\s*(number|no)\b",
     r"\b[34]\d{7}\b",
 ]
@@ -165,7 +167,7 @@ class SathyaRAGChain:
                     "first class" in q_low and "distinction" not in q_low and "distinction" in faq_full
                 )
                 hits = sum(1 for t in q_tokens if t in faq_full)
-                if not degree_mismatch and q_tokens and (hits / len(q_tokens)) >= 0.45:
+                if not degree_mismatch and q_tokens and (hits / len(q_tokens)) >= 0.55:
                     return f"{ans} [Source: {doc_id} | {ref}{top_page_suffix}]"
 
         # If query explicitly asks for contact/email/phone, surface the official office contact
@@ -213,7 +215,10 @@ class SathyaRAGChain:
                 lambda m: f"{m.group(1)}\x00",
                 raw_norm,
             )
-            units = re.split(r"\n+|(?<=[.!?])\s+(?=[A-Z0-9])", raw_norm_protected)
+            units = re.split(
+                r"\n+|(?<!\bRs\.)(?<!\bNo\.)(?<!\bDr\.)(?<!\bProf\.)(?<=[.!?])\s+(?=[A-Z0-9])",
+                raw_norm_protected,
+            )
             for idx, u in enumerate(units):
                 u_clean = " ".join(u.replace("\x00", " ").split()).strip()
                 if u_clean.startswith("Official Excerpt:"):
@@ -302,11 +307,12 @@ class SathyaRAGChain:
         return f"Based on official university records:\n\n{snippet}\n\n[Source: {doc_id} | {ref}{top_page_suffix}]"
 
     def _call_llm_if_configured(self, messages: List[Dict[str, str]]) -> Optional[str]:
-        """Calls Azure OpenAI or OpenAI if credentials are present; returns None otherwise."""
+        """Calls Azure OpenAI, OpenAI, or local Ollama if configured; returns None otherwise."""
         azure_key = os.getenv("AZURE_OPENAI_API_KEY")
         azure_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
         azure_deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4o-mini")
         openai_key = os.getenv("OPENAI_API_KEY")
+        ollama_model = os.getenv("OLLAMA_MODEL")
 
         if azure_key and azure_endpoint:
             try:
@@ -341,6 +347,30 @@ class SathyaRAGChain:
                 return resp.choices[0].message.content
             except Exception:
                 logger.exception("OpenAI LLM call failed; falling back to deterministic grounding.")
+                return None
+
+        if ollama_model:
+            ollama_base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+            try:
+                payload = json.dumps({
+                    "model": ollama_model,
+                    "messages": messages,
+                    "stream": False,
+                    "options": {"temperature": 0.0, "num_predict": 500},
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    f"{ollama_base}/api/chat",
+                    data=payload,
+                    method="POST",
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=10.0) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                content = data.get("message", {}).get("content")
+                if isinstance(content, str) and content.strip():
+                    return content.strip()
+            except Exception:
+                logger.exception("Ollama LLM call failed; falling back to deterministic grounding.")
                 return None
 
         return None

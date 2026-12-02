@@ -1,0 +1,17 @@
+[
+  {
+    "id": "faq_community_template_001",
+    "category": "Academics | Examinations | Hostels | Transport | Placements | Fees | Clubs",
+    "question": "REPLACE_WITH_REAL_STUDENT_OR_WHATSAPP_QUESTION",
+    "common_student_phrasings": [
+      "colloquial WhatsApp phrasing 1",
+      "colloquial WhatsApp phrasing 2"
+    ],
+    "verified_answer": "UNAVAILABLE / PENDING OFFICIAL CIRCULAR — Replace ONLY with an answer directly verified from an official sathyabama.ac.in or club-approved circular.",
+    "verbatim_excerpt": "PASTE_EXACT_VERBATIM_QUOTE_FROM_OFFICIAL_SOURCE_HERE",
+    "source_document": "DOCUMENT_ID_FROM_DATA_MANIFEST_JSON",
+    "page_number_or_url": "https://www.sathyabama.ac.in/... (Section/Page)",
+    "verified_by": "PENDING_VERIFICATION",
+    "verification_status": "UNAVAILABLE / PENDING OFFICIAL CIRCULAR"
+  }
+]

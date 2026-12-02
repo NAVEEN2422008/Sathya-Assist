@@ -1,6 +1,10 @@
 document_id,source_filename,category,department,academic_year,chunks_count,file_hash,status
+ACAD_CALENDAR_IQAC_2020_21,ACAD_CALENDAR_IQAC_2020_21.pdf,Academics,Dean Academics & IQAC — https://www.sathyabama.ac.in/student/academic-calendar,2020-2021 (Latest Public IQAC Archive; 2026-2027 Pending),53,3a0d8805ac69b2a0,Processed
 ACAD_PG_ME_MTECH_REGULATIONS,ACAD_PG_ME_MTECH_REGULATIONS.pdf,Academics,Dean Academics & Academic Council,2026-2027,51,a85ca73d93036a33,Processed
 ACAD_UG_BE_BTECH_REGULATIONS,ACAD_UG_BE_BTECH_REGULATIONS.pdf,Academics,Dean Academics & Academic Council,2026-2027,53,84730619e5964645,Processed
+CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026,CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026.html,Club Events,Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell,2026-2027,1,979a91dde9b8f999,Processed
+CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026,CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026.html,Club Events,Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell,2026-2027,1,0dd35754565ad9a5,Processed
+CLUB_TECHTALKS_SERIES_2026_27,CLUB_TECHTALKS_SERIES_2026_27.pdf,Club Events,Student Development Cell (SDC) — https://www.sathyabama.ac.in/student_club/TECH_TALKS,2026-2027,5,c7047d8300f2b910,Processed
 EXAM_COE_OFFICIAL_REGULATIONS_2026,EXAM_COE_OFFICIAL_REGULATIONS_2026.html,Examinations,Controller of Examinations (coe@sathyabama.ac.in | 044-24503150),2026-2027,18,36c86a1df51d5780,Processed
 FEE_ONLINE_TRANSCRIPTS_AND_CERTIFICATES_2026,FEE_ONLINE_TRANSCRIPTS_AND_CERTIFICATES_2026.html,Fees & Finance,Finance & Controller of Examinations (1800-425-1770),2026-2027,4,225bf390a42d986f,Processed
 HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026,HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026.html,Hostel Life,Hostel Wardens Office (boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in | 044-24503150),2026-2027,6,1ada51584346d881,Processed

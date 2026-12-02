@@ -11,13 +11,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import chromadb
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.pipeline.ingest import CHROMA_DIR, COLLECTION_NAME
+from src.pipeline.vector_store import get_vector_store
 
 # Normalizes user/API category filters across document chunks and verified_faqs.json
 CATEGORY_ALIASES: Dict[str, List[str]] = {
@@ -39,12 +38,30 @@ CATEGORY_ALIASES: Dict[str, List[str]] = {
 STOPWORDS = {
     "what", "is", "the", "for", "and", "or", "in", "on", "to", "of", "a", "an",
     "are", "how", "can", "i", "do", "does", "when", "where", "who", "my", "me",
+    "we", "you", "they", "he", "she", "it", "this", "that", "will", "with",
+    "from", "into", "about", "per", "bro", "pls", "please",
     "sathyabama", "students", "student", "college", "university", "there", "if",
 }
 
 
+_COLLOQUIAL_EXPANSIONS = [
+    (r"\bsems\b", "semesters"),
+    (r"\bsem\b", "semester"),
+    (r"\bbtech\b", "b.tech"),
+    (r"\bmtech\b", "m.tech"),
+]
+
+
+def _normalize_colloquial_query(query: str) -> str:
+    q = query
+    for pat, repl in _COLLOQUIAL_EXPANSIONS:
+        q = re.sub(pat, repl, q, flags=re.IGNORECASE)
+    return q
+
+
 def _tokenize_keywords(text: str) -> List[str]:
-    tokens = re.findall(r"[a-z0-9\.]+", text.lower())
+    norm = _normalize_colloquial_query(text)
+    tokens = re.findall(r"[a-z0-9\.]+", norm.lower())
     return [t for t in tokens if len(t) > 1 and t not in STOPWORDS]
 
 
@@ -58,8 +75,11 @@ class SathyaRetriever:
     ):
         self.chroma_dir = Path(chroma_dir)
         self.collection_name = collection_name
-        self._client = chromadb.PersistentClient(path=str(self.chroma_dir))
-        self._collection = self._client.get_collection(name=self.collection_name)
+        self._vector_store = get_vector_store(
+            chroma_dir=self.chroma_dir,
+            collection_name=self.collection_name,
+        )
+        self._collection = self._vector_store
 
     def retrieve(
         self,
@@ -83,8 +103,9 @@ class SathyaRetriever:
                 where_filter = {"category": {"$in": cats}}
 
         fetch_n = min(max(top_k * 4, 20), self._collection.count() or 20)
+        norm_query = _normalize_colloquial_query(query)
         res = self._collection.query(
-            query_texts=[query],
+            query_texts=[norm_query],
             n_results=fetch_n,
             where=where_filter,
             include=["documents", "metadatas", "distances"],
@@ -128,8 +149,9 @@ class SathyaRetriever:
             domain_hits = sum(1 for pred in matched_domain_preds if pred(cat_val))
             domain_boost = min(0.20, domain_hits * 0.20)
 
-            # Slight priority tie-breaker for curated verified FAQs
-            faq_bonus = 0.03 if meta.get("record_type") == "verified_faq" else 0.0
+            # Slight priority tie-breaker for curated verified FAQs that genuinely cover the query
+            kw_ratio = (hits / len(q_keywords)) if q_keywords else 0.0
+            faq_bonus = 0.03 if (meta.get("record_type") == "verified_faq" and kw_ratio >= 0.5) else 0.0
             final_score = semantic_score + kw_boost + domain_boost + faq_bonus
 
             candidates.append({

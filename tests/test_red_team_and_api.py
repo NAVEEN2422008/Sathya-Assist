@@ -630,7 +630,7 @@ def test_chunking_word_boundary_overlap_table_headers_and_page_metadata():
     # 3. Verify generated chunks on disk for PDFs vs HTMLs (clean extraction, no orphans, no heading bleed)
     for chunk_file in sorted(CHUNKS_DIR.glob("*_chunks.json")):
         items = json.loads(chunk_file.read_text(encoding="utf-8"))
-        is_pdf = any(prefix in chunk_file.name for prefix in ("ACAD_", "HOSTEL_OFFICIAL_RULES"))
+        is_pdf = any(prefix in chunk_file.name for prefix in ("ACAD_", "HOSTEL_OFFICIAL_RULES", "CLUB_TECHTALKS"))
         for item in items:
             content = item["content"]
             assert "[[PAGE:" not in content
@@ -673,3 +673,57 @@ def test_widget_feedback_checks_res_ok():
     assert "if (!res.ok)" in fb_block
     assert fb_block.index("if (!res.ok)") < fb_block.index("Feedback recorded. Thank you!")
     assert "Unable to record feedback" in fb_block
+
+
+def test_vector_store_defaults_to_chroma_and_switches_to_azure(monkeypatch):
+    from src.pipeline.vector_store import (
+        AzureAISearchVectorStore,
+        ChromaVectorStore,
+        get_vector_store,
+    )
+
+    monkeypatch.delenv("AZURE_SEARCH_ENDPOINT", raising=False)
+    monkeypatch.delenv("AZURE_SEARCH_API_KEY", raising=False)
+    monkeypatch.setenv("VECTOR_STORE_BACKEND", "auto")
+    local_store = get_vector_store()
+    assert isinstance(local_store, ChromaVectorStore)
+
+    monkeypatch.setenv("AZURE_SEARCH_ENDPOINT", "https://example.search.windows.net")
+    monkeypatch.setenv("AZURE_SEARCH_API_KEY", "test-key")
+    azure_store = get_vector_store()
+    assert isinstance(azure_store, AzureAISearchVectorStore)
+
+
+def test_call_llm_supports_ollama(monkeypatch):
+    import json as _json
+    import urllib.request
+
+    monkeypatch.delenv("AZURE_OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("OLLAMA_MODEL", "llama3.2")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+    class FakeResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return _json.dumps({"message": {"content": "Verified Ollama response [Source: TEST | doc]"}}).encode("utf-8")
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=10.0: FakeResp())
+    chain = SathyaRAGChain(retriever=SathyaRetriever())
+    out = chain._call_llm_if_configured([{"role": "user", "content": "hi"}])
+    assert out == "Verified Ollama response [Source: TEST | doc]"
+
+
+def test_widget_uses_sse_streaming_with_json_fallback():
+    js_text = (PROJECT_ROOT / "frontend" / "widget.js").read_text(encoding="utf-8")
+    assert "stream: true" in js_text
+    assert "text/event-stream" in js_text
+    assert "getReader()" in js_text
+    assert "stream: false" in js_text
+

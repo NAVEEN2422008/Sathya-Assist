@@ -1,7 +1,7 @@
 {
   "metadata_version": "1.0.0",
-  "last_updated": "2026-11-24T16:52:14.037058+00:00",
-  "total_documents": 8,
+  "last_updated": "2026-12-02T06:10:10.181332+00:00",
+  "total_documents": 12,
   "documents": [
     {
       "document_id": "EXAM_COE_OFFICIAL_REGULATIONS_2026",
@@ -98,6 +98,54 @@
       "file_hash_sha256": "a85ca73d93036a33bfe3f9dd097199002a4be10bfa49cf3593fa0f98e7a51969",
       "raw_file_path": "data/raw/academics/ACAD_PG_ME_MTECH_REGULATIONS.pdf",
       "processed_file_path": "data/processed/academics/ACAD_PG_ME_MTECH_REGULATIONS.md"
+    },
+    {
+      "document_id": "CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026",
+      "source_title": "Sathyabama Official Student Clubs Directory (40+ Clubs)",
+      "source_url": "https://www.sathyabama.ac.in/student/students-club",
+      "access_timestamp": "2026-12-02T06:09:59.390286+00:00",
+      "applicable_academic_year": "2026-2027",
+      "category": "clubs",
+      "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell",
+      "file_hash_sha256": "979a91dde9b8f999c1c82ebfae592c5da435f96a11fdb9923a5d3bf7f358fede",
+      "raw_file_path": "data/raw/clubs/CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026.html",
+      "processed_file_path": "data/processed/clubs/CLUB_SDC_OFFICIAL_CLUBS_DIRECTORY_2026.md"
+    },
+    {
+      "document_id": "CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026",
+      "source_title": "Student Development Cell (SDC) Overview & Technosummit",
+      "source_url": "https://www.sathyabama.ac.in/Student_Development_Cell",
+      "access_timestamp": "2026-12-02T06:10:00.246281+00:00",
+      "applicable_academic_year": "2026-2027",
+      "category": "clubs",
+      "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/Student_Development_Cell",
+      "file_hash_sha256": "0dd35754565ad9a5351cc0a3fb973eccac945a6c8100d001da3fc68290db90fb",
+      "raw_file_path": "data/raw/clubs/CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026.html",
+      "processed_file_path": "data/processed/clubs/CLUB_SDC_OVERVIEW_AND_TECHNOSUMMIT_2026.md"
+    },
+    {
+      "document_id": "CLUB_TECHTALKS_SERIES_2026_27",
+      "source_title": "Sathyabama TechTalk Series 2026-2027 Report",
+      "source_url": "https://www.sathyabama.ac.in/sites/default/files/2026-10/Techtalk%20Series%202026-27.pdf",
+      "access_timestamp": "2026-12-02T06:10:01.260838+00:00",
+      "applicable_academic_year": "2026-2027",
+      "category": "clubs",
+      "official_contact_office": "Student Development Cell (SDC) — https://www.sathyabama.ac.in/student_club/TECH_TALKS",
+      "file_hash_sha256": "c7047d8300f2b910c0b16196304fab3d4eaa251bf482ea93b9c32c6bcf8d7faa",
+      "raw_file_path": "data/raw/clubs/CLUB_TECHTALKS_SERIES_2026_27.pdf",
+      "processed_file_path": "data/processed/clubs/CLUB_TECHTALKS_SERIES_2026_27.md"
+    },
+    {
+      "document_id": "ACAD_CALENDAR_IQAC_2020_21",
+      "source_title": "Sathyabama IQAC Academic Calendar 2020-2021 (Latest Public PDF Archive)",
+      "source_url": "https://sist.sathyabama.ac.in/download/iqac/calendar_2020_21.pdf",
+      "access_timestamp": "2026-12-02T06:10:03.678215+00:00",
+      "applicable_academic_year": "2020-2021 (Latest Public IQAC Archive; 2026-2027 Pending)",
+      "category": "academics",
+      "official_contact_office": "Dean Academics & IQAC — https://www.sathyabama.ac.in/student/academic-calendar",
+      "file_hash_sha256": "3a0d8805ac69b2a0b30673548e1a4545af03e3c7eb62fa9bab5bd56cdcad3af5",
+      "raw_file_path": "data/raw/academics/ACAD_CALENDAR_IQAC_2020_21.pdf",
+      "processed_file_path": "data/processed/academics/ACAD_CALENDAR_IQAC_2020_21.md"
     }
   ]
 }

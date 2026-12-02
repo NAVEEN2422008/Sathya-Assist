@@ -48,16 +48,17 @@ Campus Q&A assistant for Sathyabama Institute of Science and Technology students
 └── requirements.txt
 ```
 
-## Evaluation Results (55-Case Benchmark)
+## Evaluation Results (110-Case Benchmark)
 
-Tested via `python tests/run_eval.py` (see [docs/DEMO_DAY_REPORT.md](docs/DEMO_DAY_REPORT.md)):
+Tested via `python tests/run_eval.py` and `python -m pytest -v` (see [docs/DEMO_DAY_REPORT.md](docs/DEMO_DAY_REPORT.md)):
 
 - **Retrieval Recall@4**: `100.0%`
 - **Citation Accuracy**: `100.0%`
 - **Guardrail Pass Rate (PII / Prompt Injection / Out-of-Scope)**: `100.0%`
-- **Faithfulness Accuracy**: `91.11%`
-- **Overall Accuracy**: `92.73%` (`51/55`)
-- **Latency (Mean / P95)**: `115.82ms / 150.81ms`
+- **Faithfulness Accuracy**: `96.0%`
+- **Overall Accuracy**: `97.27%` (`107/110`)
+- **Pytest Suite**: `83/83` passing
+- **Latency (Mean / P95)**: `96.49ms / 154.51ms`
 
 ## Quick Start
 

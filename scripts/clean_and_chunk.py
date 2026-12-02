@@ -1027,7 +1027,13 @@ def process_all_documents(
     all_pii_audit = []
     chunker = SemanticChunker()
 
-    files = [f for f in raw_dir.rglob("*") if f.is_file() and not f.name.startswith(".")]
+    files = [
+        f
+        for f in raw_dir.rglob("*")
+        if f.is_file()
+        and not f.name.startswith(".")
+        and "TEMPLATE" not in f.name.upper()
+    ]
 
     if not files:
         print(f"[Info] No files found in {raw_dir}. Place raw files in data/raw/<category>/")

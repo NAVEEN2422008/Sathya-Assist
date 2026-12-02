@@ -87,6 +87,66 @@
     return match ? match[0].replace(/[.,;]+$/, "") : null;
   }
 
+  function attachCitations(msg, citations) {
+    if (!citations || citations.length === 0) return;
+    const citeBox = document.createElement("div");
+    citeBox.className = "sa-citations";
+    const seenUrls = new Set();
+    citations.forEach((c) => {
+      const cleanUrl = extractCleanUrl(c.reference);
+      const dedupeKey = cleanUrl || c.document_id;
+      if (seenUrls.has(dedupeKey)) return;
+      seenUrls.add(dedupeKey);
+
+      const pill = document.createElement(cleanUrl ? "a" : "span");
+      pill.className = "sa-cite-pill";
+      pill.textContent = c.document_id.replace(/_/g, " ");
+      pill.title = cleanUrl || c.reference || c.document_id;
+      if (cleanUrl) {
+        pill.href = cleanUrl;
+        pill.target = "_blank";
+        pill.rel = "noopener noreferrer";
+      }
+      citeBox.appendChild(pill);
+    });
+    msg.appendChild(citeBox);
+  }
+
+  function attachFeedback(msg, answerText, queryText) {
+    if (!queryText) return;
+    const fbRow = document.createElement("div");
+    fbRow.className = "sa-feedback-row";
+    fbRow.innerHTML = `<span>Helpful?</span>`;
+    const upBtn = document.createElement("button");
+    upBtn.className = "sa-fb-btn";
+    upBtn.textContent = "Yes";
+    const downBtn = document.createElement("button");
+    downBtn.className = "sa-fb-btn";
+    downBtn.textContent = "No";
+
+    const sendFb = async (rating) => {
+      try {
+        const res = await fetch(`${API_BASE}/api/feedback`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: queryText, answer: answerText, rating }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        fbRow.textContent = "Feedback recorded. Thank you!";
+      } catch (err) {
+        fbRow.textContent = `Unable to record feedback (${err.message || "request failed"}).`;
+      }
+    };
+    upBtn.addEventListener("click", () => sendFb(5));
+    downBtn.addEventListener("click", () => sendFb(1));
+    fbRow.appendChild(upBtn);
+    fbRow.appendChild(downBtn);
+    msg.appendChild(fbRow);
+  }
+
   function appendMessage(text, sender, citations = [], queryText = "") {
     const msg = document.createElement("div");
     msg.className = `sa-msg ${sender}`;
@@ -99,67 +159,73 @@
       msg.textContent = text;
     }
 
-    if (sender === "bot" && citations.length > 0) {
-      const citeBox = document.createElement("div");
-      citeBox.className = "sa-citations";
-      const seenUrls = new Set();
-      citations.forEach((c) => {
-        const cleanUrl = extractCleanUrl(c.reference);
-        const dedupeKey = cleanUrl || c.document_id;
-        if (seenUrls.has(dedupeKey)) return;
-        seenUrls.add(dedupeKey);
-
-        const pill = document.createElement(cleanUrl ? "a" : "span");
-        pill.className = "sa-cite-pill";
-        pill.textContent = c.document_id.replace(/_/g, " ");
-        pill.title = cleanUrl || c.reference || c.document_id;
-        if (cleanUrl) {
-          pill.href = cleanUrl;
-          pill.target = "_blank";
-          pill.rel = "noopener noreferrer";
-        }
-        citeBox.appendChild(pill);
-      });
-      msg.appendChild(citeBox);
-    }
-
-    if (sender === "bot" && queryText) {
-      const fbRow = document.createElement("div");
-      fbRow.className = "sa-feedback-row";
-      fbRow.innerHTML = `<span>Helpful?</span>`;
-      const upBtn = document.createElement("button");
-      upBtn.className = "sa-fb-btn";
-      upBtn.textContent = "Yes";
-      const downBtn = document.createElement("button");
-      downBtn.className = "sa-fb-btn";
-      downBtn.textContent = "No";
-
-      const sendFb = async (rating) => {
-        try {
-          const res = await fetch(`${API_BASE}/api/feedback`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: queryText, answer: text, rating }),
-          });
-          if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            throw new Error(err.detail || `HTTP ${res.status}`);
-          }
-          fbRow.textContent = "Feedback recorded. Thank you!";
-        } catch (err) {
-          fbRow.textContent = `Unable to record feedback (${err.message || "request failed"}).`;
-        }
-      };
-      upBtn.addEventListener("click", () => sendFb(5));
-      downBtn.addEventListener("click", () => sendFb(1));
-      fbRow.appendChild(upBtn);
-      fbRow.appendChild(downBtn);
-      msg.appendChild(fbRow);
+    if (sender === "bot") {
+      attachCitations(msg, citations);
+      attachFeedback(msg, text, queryText);
     }
 
     messagesEl.appendChild(msg);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return msg;
+  }
+
+  async function fetchJsonFallback(query) {
+    const res = await fetch(`${API_BASE}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, stream: false }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+    return await res.json();
+  }
+
+  async function streamChatResponse(res, msgEl, bodyEl) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let fullText = "";
+    let citations = [];
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
+
+      for (const rawEvent of events) {
+        const lines = rawEvent.split(/\r?\n/);
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payloadStr = line.slice(5).trim();
+          if (!payloadStr || payloadStr === "[DONE]") continue;
+          try {
+            const ev = JSON.parse(payloadStr);
+            if (ev.type === "token" && typeof ev.content === "string") {
+              fullText += ev.content;
+              bodyEl.innerHTML = formatBotText(fullText, false);
+              messagesEl.scrollTop = messagesEl.scrollHeight;
+            } else if (ev.type === "metadata") {
+              citations = ev.citations || [];
+            }
+          } catch (_parseErr) {
+            // Ignore malformed SSE keepalive/partial lines
+          }
+        }
+      }
+    }
+
+    if (!fullText.trim()) {
+      throw new Error("Empty SSE stream");
+    }
+
+    bodyEl.innerHTML = formatBotText(fullText, citations.length > 0);
+    attachCitations(msgEl, citations);
+    return { fullText, citations };
   }
 
   formEl.addEventListener("submit", async (e) => {
@@ -176,15 +242,29 @@
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, stream: true }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.detail || `HTTP ${res.status}`);
       }
-      const data = await res.json();
-      thinking.remove();
-      appendMessage(data.answer, "bot", data.citations || [], query);
+
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/event-stream") && res.body && res.body.getReader) {
+        const bodyEl = thinking.querySelector("div") || thinking;
+        try {
+          const { fullText } = await streamChatResponse(res, thinking, bodyEl);
+          attachFeedback(thinking, fullText, query);
+        } catch (_streamErr) {
+          const data = await fetchJsonFallback(query);
+          thinking.remove();
+          appendMessage(data.answer, "bot", data.citations || [], query);
+        }
+      } else {
+        const data = await res.json();
+        thinking.remove();
+        appendMessage(data.answer, "bot", data.citations || [], query);
+      }
     } catch (err) {
       thinking.textContent = `Unable to reach Sathya Assist API (${err.message}).`;
     } finally {
