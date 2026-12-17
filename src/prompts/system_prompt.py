@@ -69,17 +69,17 @@ def route_official_office(query: str) -> str:
         if any(k in q for k in keywords):
             return OFFICIAL_OFFICES[office_key]
 
-    # Fuzzy token pass for typos (e.g. "hostl curfw tim?", "exma timetble", "arerar")
-    tokens = [t for t in re.findall(r"[a-z]+", q) if len(t) >= 4]
+    # Fuzzy token pass for typos (e.g. "hostl curfw tim?", "arerar")
+    tokens = [t for t in re.findall(r"[a-z]+", q) if len(t) >= 5]
     if tokens:
         best_office = None
         best_ratio = 0.0
         for office_key, keywords in _OFFICE_KEYWORDS:
-            single_kws = [kw for kw in keywords if " " not in kw and len(kw) >= 4]
+            single_kws = [kw for kw in keywords if " " not in kw and len(kw) >= 5]
             for tok in tokens:
                 for kw in single_kws:
                     ratio = difflib.SequenceMatcher(None, tok, kw).ratio()
-                    if ratio >= 0.72 and ratio > best_ratio:
+                    if ratio >= 0.82 and ratio > best_ratio:
                         best_ratio = ratio
                         best_office = office_key
         if best_office:

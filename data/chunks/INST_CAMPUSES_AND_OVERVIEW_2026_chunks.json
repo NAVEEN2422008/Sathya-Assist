@@ -1,0 +1,29 @@
+[
+  {
+    "chunk_id": "INST_CAMPUSES_AND_OVERVIEW_2026_c001",
+    "content": "Sathyabama Institute of Science and Technology (Deemed to be University) operates 2 campuses in Tamil Nadu:\n1. Main Campus (Chennai): Jeppiaar Nagar, Rajiv Gandhi Salai (OMR), Sholinganallur, Chennai - 600119, Tamil Nadu, India. It is the primary university campus housing academic schools, central library, hostels, and administration.\n2. Sriperumbudur Off-Campus Centre: Vadamangalam, Sriperumbudur, Tamil Nadu (approximately 79 acres), operating as an approved off-campus academic centre.\nOfficial Website: https://www.sathyabama.ac.in/ | University Helpline: 044-24503150",
+    "metadata": {
+      "source_filename": "INST_CAMPUSES_AND_OVERVIEW_2026.md",
+      "document_id": "INST_CAMPUSES_AND_OVERVIEW_2026",
+      "category_code": "ACADEMICS",
+      "category": "Academics",
+      "department": "University Administration & Dean Academics (044-24503150)",
+      "academic_year": "2026-2027",
+      "topic": "Sathyabama Campuses and Institutional Overview",
+      "publication_date": "2026-12-17",
+      "valid_until": "End of Academic Year",
+      "target_audience": "All Students",
+      "source_url": "https://www.sathyabama.ac.in/",
+      "source_title": "Sathyabama Institute of Science and Technology - Campuses & Overview",
+      "page_start": null,
+      "page_end": null,
+      "file_hash_sha256": "inst_campuses_2026",
+      "chunk_id": "INST_CAMPUSES_AND_OVERVIEW_2026_c001",
+      "chunk_index": 1,
+      "total_chunks": 1,
+      "section_heading": "Campuses & Institutional Overview",
+      "char_count": 566,
+      "estimated_tokens": 105
+    }
+  }
+]

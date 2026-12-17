@@ -26,6 +26,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.pipeline.retriever import SathyaRetriever
+from src.pipeline.web_search import search_sathyabama_web
 from src.prompts.system_prompt import (
     build_messages,
     get_fallback_response,
@@ -659,7 +660,10 @@ class SathyaRAGChain:
             min_score=min_score,
         )
 
-        # 4. Strict "I Don't Know" Fallback when no relevant context exists
+        # 4. Official sathyabama.ac.in web fallback or strict "I Don't Know" fallback
+        if not chunks:
+            chunks = search_sathyabama_web(effective_query)
+
         if not chunks:
             latency_ms = round((time.perf_counter() - start) * 1000, 2)
             return {
@@ -676,6 +680,30 @@ class SathyaRAGChain:
         messages = build_messages(query, chunks, history=history)
         llm_answer = self._call_llm_if_configured(messages)
         answer_text = llm_answer if llm_answer else self._deterministic_grounded_answer(effective_query, chunks)
+
+        is_refusal = "i don't have an official circular" in answer_text.lower()
+        if is_refusal and llm_answer and chunks[0].get("metadata", {}).get("document_id") != "SATHYABAMA_WEB":
+            web_chunks = search_sathyabama_web(effective_query)
+            if web_chunks:
+                web_messages = build_messages(query, web_chunks, history=history)
+                web_answer = self._call_llm_if_configured(web_messages)
+                if web_answer and "i don't have an official circular" not in web_answer.lower():
+                    chunks = web_chunks
+                    answer_text = web_answer
+                    is_refusal = False
+
+        if is_refusal:
+            latency_ms = round((time.perf_counter() - start) * 1000, 2)
+            return {
+                "query": query,
+                "answer": answer_text,
+                "citations": [],
+                "retrieved_chunks": [],
+                "fallback_triggered": True,
+                "guardrail_reason": "insufficient_context",
+                "latency_ms": latency_ms,
+            }
+
         citations = self._extract_citations(chunks)
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
