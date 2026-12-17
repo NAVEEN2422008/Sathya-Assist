@@ -16,21 +16,28 @@ import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Any, Deque, Dict, List, Optional, Set
+from typing import Any, Deque, Dict, List, Literal, Optional, Set
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+if "pytest" not in sys.modules:
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(PROJECT_ROOT / ".env")
+    except ImportError:
+        pass
+
 from src.pipeline.ingest import CHROMA_DIR, ingest_to_chromadb
 from src.pipeline.rag_chain import SathyaRAGChain
-from src.sathya_assist.config import METADATA_DIR
+from src.sathya_assist.config import METADATA_DIR, get_active_llm_provider
 from src.sathya_assist.pii import redact_pii
 
 FEEDBACK_LOG = METADATA_DIR / "feedback.jsonl"
@@ -68,15 +75,22 @@ if FRONTEND_DIR.exists():
     app.mount("/widget", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="widget")
 
 _rag_chain: Optional[SathyaRAGChain] = None
+_rag_chain_lock = threading.Lock()
 
 
 def get_rag_chain() -> SathyaRAGChain:
-    """Lazy-initializes ChromaDB (if needed) and returns the singleton SathyaRAGChain."""
+    """Thread-safely lazy-initializes ChromaDB (if needed) and returns the singleton SathyaRAGChain."""
     global _rag_chain
     if _rag_chain is None:
-        if not CHROMA_DIR.exists():
-            ingest_to_chromadb()
-        _rag_chain = SathyaRAGChain()
+        with _rag_chain_lock:
+            if _rag_chain is None:
+                if not CHROMA_DIR.exists():
+                    ingest_to_chromadb()
+                chain = SathyaRAGChain()
+                if chain.retriever._collection.count() == 0:
+                    ingest_to_chromadb()
+                    chain = SathyaRAGChain()
+                _rag_chain = chain
     return _rag_chain
 
 
@@ -124,11 +138,28 @@ def check_rate_limit(client_ip: str) -> None:
         window.append(now)
 
 
+class HistoryTurn(BaseModel):
+    role: Literal["user", "assistant", "bot"] = Field(..., description="Message role: user, assistant, or bot")
+    content: str = Field(..., min_length=1, max_length=4000, description="Message text")
+
+
 class ChatRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=1000, description="Student question")
     category: Optional[str] = Field(None, description="Optional domain filter: academics, exams, hostels, transport, placements, fees")
     top_k: int = Field(4, ge=1, le=10)
     stream: bool = Field(False, description="Enable Server-Sent Events (SSE) streaming")
+    history: Optional[List[HistoryTurn]] = Field(
+        default=None,
+        max_length=10,
+        description="Optional recent conversation turns for follow-up context",
+    )
+
+    @field_validator("query", mode="before")
+    @classmethod
+    def strip_query(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            return v.strip()
+        return v
 
 
 class Citation(BaseModel):
@@ -163,22 +194,26 @@ def health_check() -> Dict[str, Any]:
         "service": "Sathya Assist API",
         "vectors_indexed": vector_count,
         "rate_limit_rpm": RATE_LIMIT_RPM,
+        "llm_provider": get_active_llm_provider(),
     }
 
 
-@app.post("/api/chat", response_model=ChatResponse)
-def chat_endpoint(payload: ChatRequest, request: Request):
+def _run_chat(payload: ChatRequest, request: Request, force_stream: Optional[bool] = None):
     client_ip = get_client_ip(request)
     check_rate_limit(client_ip)
 
     chain = get_rag_chain()
-    result = chain.answer(
-        query=payload.query,
-        top_k=payload.top_k,
-        category=payload.category,
-    )
+    answer_kwargs: Dict[str, Any] = {
+        "query": payload.query,
+        "top_k": payload.top_k,
+        "category": payload.category,
+    }
+    if payload.history:
+        answer_kwargs["history"] = [{"role": h.role, "content": h.content} for h in payload.history]
+    result = chain.answer(**answer_kwargs)
 
-    if payload.stream:
+    use_stream = payload.stream if force_stream is None else force_stream
+    if use_stream:
         def event_stream():
             words = result["answer"].split(" ")
             for idx, word in enumerate(words):
@@ -197,6 +232,16 @@ def chat_endpoint(payload: ChatRequest, request: Request):
         guardrail_reason=result["guardrail_reason"],
         latency_ms=result["latency_ms"],
     )
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat_endpoint(payload: ChatRequest, request: Request):
+    return _run_chat(payload, request)
+
+
+@app.post("/api/chat/stream")
+def chat_stream_endpoint(payload: ChatRequest, request: Request):
+    return _run_chat(payload, request, force_stream=True)
 
 
 @app.post("/api/feedback")

@@ -37,6 +37,8 @@ Thumbs.db
 *.log
 .secrets/
 
-# Local vector store & runtime feedback logs
+# Local vector store, test caches & runtime logs
+.pytest_cache/
 data/chroma_db/
 data/metadata/feedback.jsonl
+data/metadata/pii_audit_log.jsonl

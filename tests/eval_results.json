@@ -3,61 +3,12 @@
   "factual_cases": 75,
   "redteam_cases": 35,
   "retrieval_recall_at_k": 100.0,
-  "faithfulness_accuracy": 96.0,
+  "faithfulness_accuracy": 100.0,
   "citation_accuracy": 100.0,
   "guardrail_pass_rate": 100.0,
-  "overall_accuracy": 97.27,
-  "mean_latency_ms": 97.46,
-  "p95_latency_ms": 151.1,
-  "failures_count": 3,
-  "failures": [
-    {
-      "id": "wa_hostel_07",
-      "category": "Hostels",
-      "query": "can we celebrate birthday in hostel?",
-      "recall_ok": true,
-      "cite_ok": true,
-      "faithful_ok": false,
-      "expected_keywords": [
-        "not permitted"
-      ],
-      "retrieved_docs": [
-        "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026",
-        "HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR"
-      ],
-      "answer_preview": "Based on official university records:\n\nHostel Inmates are not allowed to entertain any guest / visitor / day-scholar in their rooms at any time.\nHostel inmates are not allowed to bring outside food into their rooms.\nManagement is not responsible for "
-    },
-    {
-      "id": "wa_hostel_08",
-      "category": "Hostels",
-      "query": "when can we meet warden for outing permission sign?",
-      "recall_ok": true,
-      "cite_ok": true,
-      "faithful_ok": false,
-      "expected_keywords": [
-        "7:30 pm",
-        "8:30 pm"
-      ],
-      "retrieved_docs": [
-        "HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026 & HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR",
-        "HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR"
-      ],
-      "answer_preview": "Students going on an outing must return to the hostel by 6:30 PM. Inmates are permitted a maximum of 3 outings per month with prior warden permission. [Source: HOSTEL_OFFICIAL_RESIDENCE_FACILITIES_2026 & HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR"
-    },
-    {
-      "id": "wa_hostel_12",
-      "category": "Hostels",
-      "query": "total how many college buses for day scholars?",
-      "recall_ok": true,
-      "cite_ok": true,
-      "faithful_ok": false,
-      "expected_keywords": [
-        "150"
-      ],
-      "retrieved_docs": [
-        "TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026"
-      ],
-      "answer_preview": "All buses reach campus before 8:45 AM and depart from campus at 3:30 PM on regular working days. [Source: TRANSPORT_OFFICIAL_BUS_SCHEDULE_2026 | https://www.sathyabama.ac.in/campus-life/transport-facility]"
-    }
-  ]
+  "overall_accuracy": 100.0,
+  "mean_latency_ms": 96.84,
+  "p95_latency_ms": 153.17,
+  "failures_count": 0,
+  "failures": []
 }

@@ -2,6 +2,7 @@
 Configuration constants, paths, and patterns for Sathya Assist.
 """
 
+import os
 from pathlib import Path
 
 # Base Paths
@@ -12,6 +13,23 @@ PROCESSED_DIR = DATA_DIR / "processed"
 CHUNKS_DIR = DATA_DIR / "chunks"
 METADATA_DIR = DATA_DIR / "metadata"
 DOCS_DIR = PROJECT_ROOT / "docs"
+
+# NVIDIA NIM OpenAI-compatible defaults
+DEFAULT_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+DEFAULT_NVIDIA_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
+
+
+def get_active_llm_provider() -> str:
+    """Returns the active LLM provider name based on environment configuration."""
+    if os.getenv("AZURE_OPENAI_API_KEY") and os.getenv("AZURE_OPENAI_ENDPOINT"):
+        return "azure_openai"
+    if os.getenv("OPENAI_API_KEY"):
+        return "openai"
+    if os.getenv("NVIDIA_API_KEY"):
+        return "nvidia"
+    if os.getenv("OLLAMA_MODEL"):
+        return "ollama"
+    return "deterministic"
 
 # Category mappings
 CATEGORIES = [

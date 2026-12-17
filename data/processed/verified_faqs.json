@@ -142,5 +142,68 @@
     "verbatim_excerpt": "General tuition and hostel fees are managed individually through authenticated student payment gateways (https://feeportal.sathyabama.ac.in/account/login). Toll-Free Helpline: 1800 - 425 - 1770.",
     "source_document": "FEE_ONLINE_TRANSCRIPTS_AND_CERTIFICATES_2026",
     "page_number_or_url": "https://feeportal.sathyabama.ac.in/account/login"
+  },
+  {
+    "id": "faq_v_acad_004",
+    "category": "Academics",
+    "question": "How do I apply for a Bonafide Certificate, and who is the signing or issuing authority?",
+    "verified_answer": "Students can apply for a Bonafide Certificate (for passports/visas, internships, educational loans, scholarships, bus/train passes, or competitive exams) by emailing their complete study details (Name, Register Number, Email ID, and Contact Details) to the Student Help Desk at studenthelpdesk@sathyabama.ac.in (or calling 044-24500964 / 044-24500645). Applications are coordinated through the Student Help Desk and signed/issued by the authorized university authority (Dean Academics / Head of Department or Controller of Examinations office as applicable).",
+    "verbatim_excerpt": "Bonafide certificates are issued for passports/visas, internships, educational loans, scholarships, bus/train passes, and competitive exams. Students should email complete study details (Name, Register Number, Email ID, Contact Details) to studenthelpdesk@sathyabama.ac.in (044-24500964 / 044-24500645).",
+    "source_document": "STUDENT_HELP_DESK_OFFICIAL_PORTAL_2026",
+    "page_number_or_url": "https://www.sathyabama.ac.in/student"
+  },
+  {
+    "id": "faq_v_hostel_005",
+    "category": "Hostels",
+    "question": "How do I report a broken fan, electrical, plumbing, or carpentry repair issue in my hostel room?",
+    "verified_answer": "Any complaints regarding electrical (such as a broken fan or light), plumbing, or carpentry maintenance in hostel rooms must be entered in the 'Complaints Book' kept in the Hostel Office. For urgent assistance, contact the Hostel Wardens Office (044-24503150 | boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in).",
+    "verbatim_excerpt": "Any complaints regarding electrical, plumbing, carpentry work is required to be entered in the ‘Complaints Book’ kept in the hostel office.",
+    "source_document": "HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR",
+    "page_number_or_url": "https://www.sathyabama.ac.in/sites/default/files/2023-07/Hostel%20Rules%20%26%20Regulations.pdf (Hostel Rules & Regulations)"
+  },
+  {
+    "id": "faq_v_hostel_006",
+    "category": "Hostels",
+    "question": "What are the hostel mess timings and meal service rules?",
+    "verified_answer": "Per the official Hostel Rules & Regulations circular, food is served only in the designated Mess Halls and only during the specified timings. Exact daily meal schedules (breakfast, lunch, snacks, dinner) are not published in public online circulars and are posted on the respective hostel and mess notice boards; contact the Hostel Wardens Office (044-24503150 | boyshostel@sathyabama.ac.in / girlshostel@sathyabama.ac.in) for current mess timings.",
+    "verbatim_excerpt": "Food will be served only in the designated Mess Halls and only during the specified timings; Wasting food & water is not encouraged.",
+    "source_document": "HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR",
+    "page_number_or_url": "https://www.sathyabama.ac.in/sites/default/files/2023-07/Hostel%20Rules%20%26%20Regulations.pdf (Hostel Rules & Regulations)"
+  },
+  {
+    "id": "faq_v_hostel_007",
+    "category": "Hostels",
+    "question": "Are birthday celebrations or parties permitted inside the hostel?",
+    "verified_answer": "No. Birthday and other celebrations are not permitted inside the hostel premises.",
+    "verbatim_excerpt": "Birthday/Other Celebrations are not permitted inside Hostel premises",
+    "source_document": "HOSTEL_OFFICIAL_RULES_AND_REGULATIONS_CIRCULAR",
+    "page_number_or_url": "https://www.sathyabama.ac.in/sites/default/files/2023-07/Hostel%20Rules%20%26%20Regulations.pdf"
+  },
+  {
+    "id": "faq_v_acad_005",
+    "category": "Academics",
+    "question": "What are the Central Library working hours and remote e-resource access options?",
+    "verified_answer": "The Central Library is open on regular working days from 8:00 AM to 8:00 PM, with extended hours during examination periods. Hostel students have access to library facilities until 10:00 PM, and 24x7 remote access to e-resources is available via Knimbus and the mLibrary mobile app. Weekend or holiday hours are subject to official library circulars.",
+    "verbatim_excerpt": "Central Library regular working days: 8.00 A.M. to 8.00 P.M. (extended during examination periods); hostel residents have access until 10.00 P.M.; 24x7 remote access to e-resources via Knimbus and mLibrary.",
+    "source_document": "ACAD_CENTRAL_LIBRARY_OFFICIAL_2026",
+    "page_number_or_url": "https://www.sathyabama.ac.in/academics/central-library"
+  },
+  {
+    "id": "faq_v_exam_004",
+    "category": "Examinations",
+    "question": "How do I register and pay the fee for arrear examinations?",
+    "verified_answer": "Students can register and pay for end-semester arrear examinations online through the authenticated Sathyabama Fee Portal (https://feeportal.sathyabama.ac.in/account/login) using their Register Number and Date of Birth. Exact arrear exam fee amounts per course are displayed individually on the portal; note that withdrawal is not permitted for arrear examinations of previous semesters. For assistance, contact the Controller of Examinations (coe@sathyabama.ac.in | 044-24503150) or Fee Helpline (1800-425-1770).",
+    "verbatim_excerpt": "Withdrawal is NOT permitted for arrears examinations of the previous semesters. End-semester and arrear exam fee payments are managed through the authenticated Sathyabama Fee Portal (https://feeportal.sathyabama.ac.in/account/login) using Register Number and Date of Birth.",
+    "source_document": "FEE_ONLINE_TRANSCRIPTS_AND_CERTIFICATES_2026 & ACAD_UG_BE_BTECH_REGULATIONS",
+    "page_number_or_url": "https://feeportal.sathyabama.ac.in/account/login"
+  },
+  {
+    "id": "faq_v_acad_006",
+    "category": "Academics",
+    "question": "Where is the Sathyabama ERP attendance portal link to check my attendance, timetable, and internal marks?",
+    "verified_answer": "Students can access the Sathyabama ERP Login (for personal attendance, timetables, internal marks, and circulars) from the top account/login menu on the official website https://www.sathyabama.ac.in or via the official Sathyabama ERP mobile app (Android/iOS). Personal attendance records require authenticated student login; for login or attendance visibility issues, contact studenthelpdesk@sathyabama.ac.in (044-24500964 / 044-24500645).",
+    "verbatim_excerpt": "ERP Login, LMS Login, and Web Mail Login are accessible via the official Sathyabama website (https://www.sathyabama.ac.in) and the Sathyabama ERP mobile app to view attendance, timetables, circulars, and exam results.",
+    "source_document": "ACAD_STUDENT_ERP_PORTAL_2026",
+    "page_number_or_url": "https://www.sathyabama.ac.in"
   }
 ]

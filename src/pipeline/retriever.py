@@ -6,6 +6,7 @@ Queries the persisted ChromaDB collection with category alias normalization
 (INC-003 mitigation), lexical keyword boosting, and confidence thresholding.
 """
 
+import difflib
 import re
 import sys
 from pathlib import Path
@@ -49,14 +50,49 @@ _COLLOQUIAL_EXPANSIONS = [
     (r"\bsem\b", "semester"),
     (r"\bbtech\b", "b.tech"),
     (r"\bmtech\b", "m.tech"),
+    (r"\btim\b", "time"),
+    (r"\bexm\b", "exam"),
 ]
+
+_DOMAIN_VOCAB = {
+    "academics", "academic", "arrear", "arrears", "attendance", "bonafide",
+    "bus", "buses", "campus", "certificate", "certificates", "circular",
+    "company", "companies", "curfew", "degree", "dining", "distinction",
+    "dream", "duplicate", "eligibility", "exam", "exams", "examination",
+    "examinations", "fee", "fees", "grade", "grades", "holiday", "hostel",
+    "hostels", "internship", "laundry", "library", "marksheet", "mess",
+    "outing", "outings", "package", "payment", "percentage", "placement",
+    "placements", "portal", "recruiters", "refund", "regulations", "result",
+    "results", "revaluation", "room", "rooms", "rules", "schedule",
+    "scholarship", "semester", "semesters", "shuttle", "syllabus", "time",
+    "timing", "timings", "timetable", "transcript", "transcripts", "transport",
+    "tuition", "warden", "wardens",
+}
+
+_ARCHIVE_INTENT_RE = re.compile(r"\b(?:2020|2021|covid|pandemic|archive|historical)\b", re.IGNORECASE)
+
+
+def _fuzzy_correct_token(tok: str) -> str:
+    if len(tok) < 4 or tok in STOPWORDS or tok in _DOMAIN_VOCAB or tok.isdigit():
+        return tok
+    best_word = tok
+    best_ratio = 0.0
+    for vocab_word in _DOMAIN_VOCAB:
+        if abs(len(tok) - len(vocab_word)) > 3:
+            continue
+        ratio = difflib.SequenceMatcher(None, tok, vocab_word).ratio()
+        if ratio >= 0.75 and ratio > best_ratio:
+            best_ratio = ratio
+            best_word = vocab_word
+    return best_word
 
 
 def _normalize_colloquial_query(query: str) -> str:
     q = query
     for pat, repl in _COLLOQUIAL_EXPANSIONS:
         q = re.sub(pat, repl, q, flags=re.IGNORECASE)
-    return q
+    # Fuzzy-correct misspelled domain words while preserving punctuation/numbers
+    return re.sub(r"[A-Za-z]+", lambda m: _fuzzy_correct_token(m.group(0).lower()) if m.group(0).islower() or not m.group(0).isupper() else m.group(0), q)
 
 
 def _tokenize_keywords(text: str) -> List[str]:
@@ -80,6 +116,17 @@ class SathyaRetriever:
             collection_name=self.collection_name,
         )
         self._collection = self._vector_store
+        self._cached_count: Optional[int] = None
+
+    def _get_collection_count(self) -> int:
+        cached = getattr(self, "_cached_count", None)
+        if cached is None:
+            try:
+                cached = self._collection.count()
+            except Exception:
+                cached = 20
+            self._cached_count = cached
+        return cached or 20
 
     def retrieve(
         self,
@@ -102,7 +149,7 @@ class SathyaRetriever:
             if cats:
                 where_filter = {"category": {"$in": cats}}
 
-        fetch_n = min(max(top_k * 4, 20), self._collection.count() or 20)
+        fetch_n = min(max(top_k * 4, 20), self._get_collection_count())
         norm_query = _normalize_colloquial_query(query)
         res = self._collection.query(
             query_texts=[norm_query],
@@ -116,8 +163,9 @@ class SathyaRetriever:
         metas = res.get("metadatas", [[]])[0]
         dists = res.get("distances", [[]])[0]
 
-        q_keywords = _tokenize_keywords(query)
-        q_low = query.lower()
+        q_keywords = _tokenize_keywords(norm_query)
+        q_low = norm_query.lower()
+        wants_archive = bool(_ARCHIVE_INTENT_RE.search(q_low))
         domain_rules = [
             (["fee", "tuition", "payment", "marksheet", "transcript", "cost", "rupees", "rs."], lambda c: "fee" in c),
             (["hostel", "curfew", "outing", "warden", "mess", "laundry"], lambda c: "hostel" in c),
@@ -152,7 +200,12 @@ class SathyaRetriever:
             # Slight priority tie-breaker for curated verified FAQs that genuinely cover the query
             kw_ratio = (hits / len(q_keywords)) if q_keywords else 0.0
             faq_bonus = 0.03 if (meta.get("record_type") == "verified_faq" and kw_ratio >= 0.5) else 0.0
-            final_score = semantic_score + kw_boost + domain_boost + faq_bonus
+
+            doc_id = str(meta.get("document_id", ""))
+            is_archive = "2020_21" in doc_id or bool(meta.get("is_archive"))
+            archive_penalty = 0.40 if (is_archive and not wants_archive) else 0.0
+
+            final_score = semantic_score + kw_boost + domain_boost + faq_bonus - archive_penalty
 
             candidates.append({
                 "chunk_id": cid,
@@ -161,7 +214,16 @@ class SathyaRetriever:
                 "score": round(final_score, 4),
                 "semantic_score": round(semantic_score, 4),
                 "keyword_boost": round(kw_boost, 4),
+                "_is_archive": is_archive,
             })
+
+        # Quarantine 2020-2021 archive chunks whenever current non-archive candidates exist
+        if not wants_archive:
+            non_archive = [c for c in candidates if not c["_is_archive"]]
+            if non_archive:
+                candidates = non_archive
+        for c in candidates:
+            c.pop("_is_archive", None)
 
         candidates.sort(key=lambda x: x["score"], reverse=True)
         return candidates[:top_k]
